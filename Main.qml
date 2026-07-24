@@ -4,6 +4,7 @@ import QtQuick.Controls.Basic
 
 
 Window {
+    id: root
     width: 1920
     height: 1080
     minimumWidth: 960
@@ -12,20 +13,122 @@ Window {
     visibility: Window.Maximized
     title: qsTr("Redact v.0")
 
-    property color base_color: Qt.rgba(48/255, 54/255, 51/255, 1)
-    property color base_2_color: Qt.rgba(42/255, 46/255, 45/255, 1)
-    property color bright_color: Qt.rgba(139/255, 232/255, 203/255, 1)
-    property color mid_1_color: Qt.rgba(126/255, 162/255, 170/255, 1)
+    property string currentSection: "bodySection"
+    property int selectedCardIndex: 0
+
+    property color base_color: Qt.rgba(2/255, 16/255, 16/255, 1)
+    property color base_2_color: Qt.rgba(8/255, 31/255, 28/255, 1)
+    property color bright_color: Qt.rgba(169/255, 175/255, 178/255, 1)
+    property color mid_1_color: Qt.rgba(34/255, 75/255, 64/255, 1)
+    property color mid_2_color: Qt.rgba(19/255, 49/255, 41/255, 1)
+
+    function goToSection(section) {
+        currentSection = section
+    }
+
+    ListModel{
+        id: cardsModel
+        objectName: "cardsModel"
+
+        ListElement{
+            title: "Использование негров"
+            content: "Программа использование черной (или же чернорабочей) силы в решении различных ебаных задач по типу конструирования летающих писюлек"
+            start: "00.00.00"
+            deadline: "21.22.21"
+            priority: 1
+        }
+
+        ListElement{
+            title: "Использование негров"
+            content: "Программа использование черной (или же чернорабочей) силы в решении различных ебаных задач по типу конструирования летающих писюлек"
+            start: "00.00.00"
+            deadline: "21.22.21"
+            priority: 2
+        }
+        ListElement{
+            title: "Использование негров"
+            content: "Программа использование черной (или же чернорабочей) силы в решении различных ебаных задач по типу конструирования летающих писюлек"
+            start: "00.00.00"
+            deadline: "21.22.21"
+            priority: 3
+        }
+        ListElement{
+            title: "Использование негров"
+            content: "Программа использование черной (или же чернорабочей) силы в решении различных ебаных задач по типу конструирования летающих писюлек"
+            start: "00.00.00"
+            deadline: "21.22.21"
+            priority: 4
+        }
+        ListElement{
+            title: "Использование негров"
+            content: "Программа использование черной (или же чернорабочей) силы в решении различных ебаных задач по типу конструирования летающих писюлек"
+            start: "00.00.00"
+            deadline: "21.22.21"
+            priority: 5
+        }
+        ListElement{
+            title: "Использование негров"
+            content: "Программа использование черной (или же чернорабочей) силы в решении различных ебаных задач по типу конструирования летающих писюлек"
+            start: "00.00.00"
+            deadline: "21.22.21"
+            priority: 1
+        }
+        ListElement{
+            title: "Использование негров"
+            content: "Программа использование черной (или же чернорабочей) силы в решении различных ебаных задач по типу конструирования летающих писюлек"
+            start: "00.00.00"
+            deadline: "21.22.21"
+            priority: 1
+        }
+        ListElement{
+            title: "Использование негров"
+            content: "Программа использование черной (или же чернорабочей) силы в решении различных ебаных задач по типу конструирования летающих писюлек"
+            start: "00.00.00"
+            deadline: "21.22.21"
+            priority: 1
+        }
+        ListElement{
+            title: "Использование негров"
+            content: "Программа использование черной (или же чернорабочей) силы в решении различных ебаных задач по типу конструирования летающих писюлек"
+            start: "00.00.00"
+            deadline: "21.22.21"
+            priority: 1
+        }
+        ListElement{
+            title: "Использование негров"
+            content: "Программа использование черной (или же чернорабочей) силы в решении различных ебаных задач по типу конструирования летающих писюлек"
+            start: "00.00.00"
+            deadline: "21.22.21"
+            priority: 1
+        }
+    }
 
     property font barFont: Qt.font({
-            family: "Segoe UI",
-            pixelSize: 11,
-            bold: false,
-            italic: false,
-            underline: false,
-            weight: Font.Normal
-        })
+        family: "Segoe UI",
+        pixelSize: 11,
+        bold: false,
+        italic: false,
+        underline: false,
+        weight: Font.Normal
+    })
 
+    property font titleFont: Qt.font({
+        family: "Segoe UI",
+        pixelSize: 16,
+        bold: true,
+        italic: false,
+        underline: false,
+        weight: Font.Normal
+    })
+
+    property font contentFont: Qt.font({
+        family: "Segoe UI",
+        pixelSize: 12,
+        bold: false,
+        italic: false,
+        underline: false,
+        weight: Font.Normal
+    })
 
     Rectangle{
         id: main_section
@@ -37,7 +140,7 @@ Window {
             id: side_bar
             objectName: "side_bar"
             anchors.top: tool_bar.bottom
-            width: 75; height: parent.height
+            width: 60; height: parent.height
             color: base_color
             border.width: 1
             border.color: bright_color
@@ -66,7 +169,6 @@ Window {
                             spacing: 2
 
                             Image{
-                                horizontalAlignment: parent.AlignHCenter
                                 width: 20
                                 height: 20
                                 fillMode: Image.Pad
@@ -131,7 +233,6 @@ Window {
         Rectangle{
             id: tool_bar
             objectName: "tool_bar"
-            anchors.top: parent
             height: 30; width: parent.width
             color: base_color
             border.width: 1
@@ -141,13 +242,12 @@ Window {
                 id: tool_bar_tools
                 objectName: "tool_bar_tools"
                 anchors.fill: parent
-                spacing: 10
-                leftPadding: 10
 
                 Repeater{
                     model: ["New", "Settings", "Tools", "Reference"]
                     Button{
                         height: tool_bar_tools.height
+                        width: 60
                         rightPadding: 5
                         leftPadding: 5
 
@@ -202,6 +302,65 @@ Window {
 
                             y: -30
                         }
+                    }
+                }
+            }
+        }
+
+        Rectangle{
+            id: bodyFrame
+            objectName: "bodyFrame"
+            anchors.left: side_bar.right
+            anchors.top: tool_bar.bottom
+            implicitHeight: main_section.height - tool_bar.height
+            implicitWidth: main_section.width - side_bar.width
+            visible: false
+        }
+
+        Loader {
+            id: pageLoader
+            anchors.left: side_bar.right
+            anchors.top: tool_bar.bottom
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+
+            source: {
+                switch(currentSection){
+                    case "bodySection": return "qrc:/qt/qml/redact_v_0/bodySection.qml"
+                    case "cardsFrame": return "qrc:/qt/qml/redact_v_0/cardsFrame.qml"
+                    case "newCardSection": return "qrc:/qt/qml/redact_v_0/newCardSection.qml"
+                    case "cardDetail": return "qrc:/qt/qml/redact_v_0/cardDetail.qml"
+                    default: return ""
+                }
+            }
+
+            onLoaded: {
+                if (item) {
+                    item.controller = root
+                    item.cardsModel = cardsModel
+
+                    if (currentSection === "cardsFrame") {
+                        item.cardSelected.connect(function(index) {
+                            root.selectedCardIndex = index
+                            root.goToSection("cardDetail")
+                        })
+                    }
+
+                    if (currentSection === "cardDetail") {
+                        var card = cardsModel.get(selectedCardIndex)
+                        if (card) {
+                            item.cardTitle = card.title
+                            item.cardContent = card.content
+                            item.cardStart = card.start
+                            item.cardDeadline = card.deadline
+                            item.cardPriority = card.priority
+                            item.cardIndex = selectedCardIndex
+                        }
+
+                        item.cardDeleted.connect(function(index) {
+                            cardsModel.remove(index)
+                            root.goToSection("cardsFrame")
+                        })
                     }
                 }
             }
