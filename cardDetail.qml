@@ -7,7 +7,6 @@ Rectangle {
     anchors.fill: parent
     color: base_color
 
-    // ===== ИСПРАВЛЕНО: правильное объявление свойств =====
     property var root: null
     property var cardsModel: null
     property var controller: null
@@ -128,7 +127,6 @@ Rectangle {
             padding: 15
         }
 
-        // ===== КНОПКА УДАЛЕНИЯ =====
         Button {
             anchors.horizontalCenter: parent.horizontalCenter
             text: "🗑 Удалить карточку"

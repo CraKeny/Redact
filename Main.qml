@@ -1,6 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls.Basic
+import Qt5Compat.GraphicalEffects
+import "."
 
 
 Window {
@@ -13,7 +15,15 @@ Window {
     visibility: Window.Maximized
     title: qsTr("Redact v.0")
 
-    property string currentSection: "bodySection"
+    property var currentTheme: ({
+        base: base_color,
+        base_2: base_2_color,
+        bright: bright_color,
+        mid_1: mid_1_color,
+        mid_2: mid_2_color
+    })
+
+    property string currentSection: "cardsFrame"
     property int selectedCardIndex: 0
 
     property color base_color: Qt.rgba(2/255, 16/255, 16/255, 1)
@@ -21,6 +31,16 @@ Window {
     property color bright_color: Qt.rgba(169/255, 175/255, 178/255, 1)
     property color mid_1_color: Qt.rgba(34/255, 75/255, 64/255, 1)
     property color mid_2_color: Qt.rgba(19/255, 49/255, 41/255, 1)
+
+    function applyTheme(theme) {
+        base_color = theme.base
+        base_2_color = theme.base_2
+        bright_color = theme.bright
+        mid_1_color = theme.mid_1
+        mid_2_color = theme.mid_2
+
+        currentTheme = theme
+    }
 
     function goToSection(section) {
         currentSection = section
@@ -31,74 +51,7 @@ Window {
         objectName: "cardsModel"
 
         ListElement{
-            title: "Использование негров"
-            content: "Программа использование черной (или же чернорабочей) силы в решении различных ебаных задач по типу конструирования летающих писюлек"
-            start: "00.00.00"
-            deadline: "21.22.21"
-            priority: 1
-        }
-
-        ListElement{
-            title: "Использование негров"
-            content: "Программа использование черной (или же чернорабочей) силы в решении различных ебаных задач по типу конструирования летающих писюлек"
-            start: "00.00.00"
-            deadline: "21.22.21"
-            priority: 2
-        }
-        ListElement{
-            title: "Использование негров"
-            content: "Программа использование черной (или же чернорабочей) силы в решении различных ебаных задач по типу конструирования летающих писюлек"
-            start: "00.00.00"
-            deadline: "21.22.21"
-            priority: 3
-        }
-        ListElement{
-            title: "Использование негров"
-            content: "Программа использование черной (или же чернорабочей) силы в решении различных ебаных задач по типу конструирования летающих писюлек"
-            start: "00.00.00"
-            deadline: "21.22.21"
-            priority: 4
-        }
-        ListElement{
-            title: "Использование негров"
-            content: "Программа использование черной (или же чернорабочей) силы в решении различных ебаных задач по типу конструирования летающих писюлек"
-            start: "00.00.00"
-            deadline: "21.22.21"
-            priority: 5
-        }
-        ListElement{
-            title: "Использование негров"
-            content: "Программа использование черной (или же чернорабочей) силы в решении различных ебаных задач по типу конструирования летающих писюлек"
-            start: "00.00.00"
-            deadline: "21.22.21"
-            priority: 1
-        }
-        ListElement{
-            title: "Использование негров"
-            content: "Программа использование черной (или же чернорабочей) силы в решении различных ебаных задач по типу конструирования летающих писюлек"
-            start: "00.00.00"
-            deadline: "21.22.21"
-            priority: 1
-        }
-        ListElement{
-            title: "Использование негров"
-            content: "Программа использование черной (или же чернорабочей) силы в решении различных ебаных задач по типу конструирования летающих писюлек"
-            start: "00.00.00"
-            deadline: "21.22.21"
-            priority: 1
-        }
-        ListElement{
-            title: "Использование негров"
-            content: "Программа использование черной (или же чернорабочей) силы в решении различных ебаных задач по типу конструирования летающих писюлек"
-            start: "00.00.00"
-            deadline: "21.22.21"
-            priority: 1
-        }
-        ListElement{
-            title: "Использование негров"
-            content: "Программа использование черной (или же чернорабочей) силы в решении различных ебаных задач по типу конструирования летающих писюлек"
-            start: "00.00.00"
-            deadline: "21.22.21"
+            title: "Здесь могла быть ваша заметка"
             priority: 1
         }
     }
@@ -169,6 +122,7 @@ Window {
                             spacing: 2
 
                             Image{
+                                id: side_bar_icon
                                 width: 20
                                 height: 20
                                 fillMode: Image.Pad
@@ -180,6 +134,12 @@ Window {
                                         case "Smash": return "resourses/sidebar_smile_icon.svg"
                                         default: return "idk"
                                     }
+                                }
+
+                                ColorOverlay {
+                                    anchors.fill: side_bar_icon
+                                    source: side_bar_icon
+                                    color: bright_color
                                 }
                             }
 
@@ -244,7 +204,7 @@ Window {
                 anchors.fill: parent
 
                 Repeater{
-                    model: ["New", "Settings", "Tools", "Reference"]
+                    model: ["New", "Settings", "Tools", "Reference", "Themes"]
                     Button{
                         height: tool_bar_tools.height
                         width: 60
@@ -269,6 +229,12 @@ Window {
                         }
 
                         hoverEnabled: true
+
+                        onClicked: {
+                            if (modelData === "Themes"){
+                                goToSection("themesSection")
+                            }
+                        }
 
                         ToolTip {
                             id: tooltip_toolbar
@@ -330,6 +296,7 @@ Window {
                     case "cardsFrame": return "qrc:/qt/qml/redact_v_0/cardsFrame.qml"
                     case "newCardSection": return "qrc:/qt/qml/redact_v_0/newCardSection.qml"
                     case "cardDetail": return "qrc:/qt/qml/redact_v_0/cardDetail.qml"
+                    case "themesSection": return "qrc:/qt/qml/redact_v_0/themes.qml"
                     default: return ""
                 }
             }
@@ -361,6 +328,10 @@ Window {
                             cardsModel.remove(index)
                             root.goToSection("cardsFrame")
                         })
+                    }
+
+                    if (currentSection === "newCardSection") {
+
                     }
                 }
             }
