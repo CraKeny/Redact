@@ -29,6 +29,7 @@ qt_add_qml_module(appredact_v_0
         QML_FILES newCardSection.qml
         QML_FILES cardDetail.qml
         QML_FILES themes.qml
+        SOURCES fileIO.h fileIO.cpp
 )
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.

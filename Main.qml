@@ -23,7 +23,16 @@ Window {
         mid_2: mid_2_color
     })
 
+    property var currentCardDetail: ({
+        title: "Ваша новая карточка",
+        content: "Здесь вы можете добавить много инетресного!",
+        start: "",
+        deadline: "",
+        priority: 1
+    })
+
     property string currentSection: "cardsFrame"
+    property bool isEditing: false
     property int selectedCardIndex: 0
 
     property color base_color: Qt.rgba(2/255, 16/255, 16/255, 1)
@@ -52,6 +61,9 @@ Window {
 
         ListElement{
             title: "Здесь могла быть ваша заметка"
+            content: ""
+            start: ""
+            deadline: ""
             priority: 1
         }
     }
@@ -304,9 +316,9 @@ Window {
             onLoaded: {
                 if (item) {
                     item.controller = root
-                    item.cardsModel = cardsModel
 
                     if (currentSection === "cardsFrame") {
+                        item.cardsModel = cardsModel
                         item.cardSelected.connect(function(index) {
                             root.selectedCardIndex = index
                             root.goToSection("cardDetail")
@@ -314,6 +326,7 @@ Window {
                     }
 
                     if (currentSection === "cardDetail") {
+                        item.cardsModel = cardsModel
                         var card = cardsModel.get(selectedCardIndex)
                         if (card) {
                             item.cardTitle = card.title
@@ -328,10 +341,24 @@ Window {
                             cardsModel.remove(index)
                             root.goToSection("cardsFrame")
                         })
+
+                        item.cardEditRequested.connect(function(index) {
+                            isEditing = true
+                            root.selectedCardIndex = index
+                            root.goToSection("newCardSection")
+                        })
                     }
 
                     if (currentSection === "newCardSection") {
-
+                        item.cardsModel = cardsModel
+                        var editCard = cardsModel.get(selectedCardIndex)
+                        if (isEditing) {
+                            item.newTitle = editCard.title
+                            item.newContent = editCard.content
+                            item.newStart = editCard.start
+                            item.newDeadline = editCard.deadline
+                            item.newPriority = editCard.priority
+                        }
                     }
                 }
             }

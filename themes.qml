@@ -76,14 +76,22 @@ Rectangle{
     Component{
         id: themes_delegate
         Rectangle{
+            id: themeCard
             height: themesHeight
-            width: themes_section.width - 20
+            width: themesListView.width - 20
             anchors.margins: 10
-            color: base_2_color
+            color: hovered ? base_2_color : base_color
+            border.width: 1
+            border.color: hovered ? mid_1_color : mid_2_color
 
+            property bool hovered: false
             MouseArea {
                 anchors.fill: parent
                 hoverEnabled: true
+                onEntered: themeCard.hovered = true
+                onExited: themeCard.hovered = false
+                onPressed: themeCard.hovered = false
+
                 onClicked: {
                     if (controller) {
                         controller.applyTheme({
@@ -115,6 +123,8 @@ Rectangle{
                             width: 300
                             height: 30
                             color: modelData
+                            border.width: 1
+                            border.color: bright_color
                             radius: 5
                         }
                     }
@@ -129,45 +139,47 @@ Rectangle{
         }
     }
 
-    ListView {
-        id: themesListView
-        anchors{
-            fill: parent
-            margins: 10
-            bottomMargin: 60
-        }
-        model: themes_model
-        spacing: 15
-        clip: true
-        delegate: themes_delegate
-        orientation: ListView.Vertical
-
-        ScrollBar.vertical: ScrollBar {}
-    }
-
-    Button{
-        id: themes_back_button
-        objectName: "themes_back_button"
-        padding: 5
-        anchors.bottom: parent.bottom
+    ColumnLayout{
+        anchors.fill: parent
         anchors.margins: 10
+        spacing: 10
 
-        background: Rectangle{
-            color: themes_back_button.hovered ? base_2_color: Qt.rgba(0, 0, 0, 0)
-            border.color: parent.pressed ? bright_color : Qt.rgba(0, 0, 0, 0)
-            border.width: 2
-            radius: 5
+        ListView {
+            id: themesListView
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.alignment: Qt.AlignCenter
+            model: themes_model
+            spacing: 15
+            clip: true
+            delegate: themes_delegate
+            orientation: ListView.Vertical
+
+            ScrollBar.vertical: ScrollBar {}
         }
 
-        contentItem: Text{
-            text: "Back"
-            color: bright_color
-            font: barFont
-        }
+        Button{
+            id: themes_back_button
+            objectName: "themes_back_button"
+            padding: 5
 
-        onClicked: {
-            if (controller) {
-                controller.goToSection("cardsFrame")
+            background: Rectangle{
+                color: themes_back_button.hovered ? base_2_color: Qt.rgba(0, 0, 0, 0)
+                border.color: parent.pressed ? mid_1_color : mid_2_color
+                border.width: 1
+                radius: 5
+            }
+
+            contentItem: Text{
+                text: "Back"
+                color: bright_color
+                font: barFont
+            }
+
+            onClicked: {
+                if (controller) {
+                    controller.goToSection("cardsFrame")
+                }
             }
         }
     }

@@ -29,6 +29,7 @@ Rectangle {
     property font contentFont: controller.contentFont
 
     signal cardDeleted(int index)
+    signal cardEditRequested(int index)
 
     Button{
         id: cardDetail_back_button
@@ -39,8 +40,8 @@ Rectangle {
 
         background: Rectangle{
             color: cardDetail_back_button.hovered ? base_2_color: Qt.rgba(0, 0, 0, 0)
-            border.color: parent.pressed ? bright_color : Qt.rgba(0, 0, 0, 0)
-            border.width: 2
+            border.color: parent.pressed ? mid_1_color : mid_2_color
+            border.width: 1
             radius: 5
         }
 
@@ -127,27 +128,57 @@ Rectangle {
             padding: 15
         }
 
-        Button {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: "🗑 Удалить карточку"
-            font: barFont
-            hoverEnabled: true
+        Row{
+            spacing: 10
 
-            background: Rectangle {
-                color: parent.hovered ? "#FF6B6B" : "#e74c3c"
-                radius: 5
-            }
-
-            contentItem: Text {
+            // Удалить карточку
+            Button {
+                id: cardDetail_delete_button
                 text: "🗑 Удалить карточку"
-                color: "white"
-                font: contentFont || barFont
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
+                font: barFont
+                hoverEnabled: true
+
+                background: Rectangle {
+                    color: cardDetail_delete_button.hovered ? "#FF6B6B" : "#e74c3c"
+                    radius: 5
+                }
+
+                contentItem: Text {
+                    text: "🗑 Удалить карточку"
+                    color: "white"
+                    font: contentFont || barFont
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+
+                onClicked: {
+                    cardDetail.cardDeleted(cardIndex)
+                }
             }
 
-            onClicked: {
-                cardDetail.cardDeleted(cardIndex)
+            // Изменить карточку
+            Button {
+                id: cardDetail_change_button
+                text: "Изменить"
+                font: barFont
+                hoverEnabled: true
+
+                background: Rectangle {
+                    color: cardDetail_change_button.hovered ? "#FF6B6B" : "#e74c3c"
+                    radius: 5
+                }
+
+                contentItem: Text {
+                    text: "Изменить"
+                    color: "white"
+                    font: contentFont || barFont
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+
+                onClicked: {
+                    cardDetail.cardEditRequested(cardIndex)
+                }
             }
         }
     }

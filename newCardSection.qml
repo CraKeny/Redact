@@ -30,6 +30,7 @@ Rectangle {
     property string activeDateField: ""
 
     signal cardAdded(string title, string content, string start, string deadline, int priority)
+    signal cardEdited(string title, string content, string start, string deadline, int priority)
 
     ScrollView{
         anchors.fill: parent
@@ -53,6 +54,7 @@ Rectangle {
                     id: title_field
                     Layout.fillWidth: true
                     placeholderText: "Введите название карточки"
+                    text: newTitle
                     color: bright_color
                     font: contentFont
 
@@ -92,6 +94,7 @@ Rectangle {
                     TextArea{
                         id: description_field
                         placeholderText: "Введите описание карточки"
+                        text: newContent
                         color: bright_color
                         font: contentFont
 
@@ -298,7 +301,7 @@ Rectangle {
                     from: 0
                     to: 10
                     stepSize: 1
-                    value: 0
+                    value: newPriority
 
                     background: Rectangle{
                         color: base_2_color
@@ -327,8 +330,8 @@ Rectangle {
                     down.indicator: Rectangle {
                         x: spinBox_priority.mirrored ? 0 : parent.width - width
                         y: parent.height / 2
-                        implicitWidth: 30
-                        implicitHeight: parent.height / 2
+                        width: 30
+                        height: parent.height / 2
                         color: spinBox_priority.down.pressed ? mid_1_color : base_2_color
                         border.color: bright_color
                         border.width: 1
@@ -381,26 +384,37 @@ Rectangle {
 
                     background: Rectangle{
                         color: newCardSection_create_button.hovered ? base_2_color: Qt.rgba(0, 0, 0, 0)
-                        border.color: parent.pressed ? bright_color : Qt.rgba(0, 0, 0, 0)
+                        border.color: parent.pressed ? mid_1_color : mid_2_color
                         border.width: 1
                         radius: 5
                     }
 
                     contentItem: Text{
-                        text: "Create"
+                        text: controller.isEditing ? "Change" : "Create"
                         color: bright_color
                         font: barFont
                     }
 
                     onClicked: {
                         if (newTitle) {
-                            cardsModel.append({
-                                "title": newTitle,
-                                "content": newContent,
-                                "start": newStart,
-                                "deadline": newDeadline,
-                                "priority": newPriority
-                            })
+                            if (!controller.isEditing){
+                                cardsModel.append({
+                                    "title": newTitle,
+                                    "content": newContent,
+                                    "start": newStart,
+                                    "deadline": newDeadline,
+                                    "priority": newPriority
+                                })
+                            }else{
+                                var card = cardsModel.get(selectedCardIndex)
+                                if (card) {
+                                    card.title = newTitle
+                                    card.content = newContent
+                                    card.start = newStart
+                                    card.deadline = newDeadline
+                                    card.priority = newPriority
+                                }
+                            }
 
                             if (controller) {
                                 creation_warning.visible = false
@@ -421,7 +435,7 @@ Rectangle {
 
                     background: Rectangle{
                         color: newCardSection_back_button.hovered ? base_2_color: Qt.rgba(0, 0, 0, 0)
-                        border.color: parent.pressed ? bright_color : Qt.rgba(0, 0, 0, 0)
+                        border.color: parent.pressed ? mid_1_color : mid_2_color
                         border.width: 1
                         radius: 5
                     }

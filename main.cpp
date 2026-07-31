@@ -1,5 +1,8 @@
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
+#include <QQmlContext>
+#include <fileIO.h>
+
 
 int main(int argc, char *argv[])
 {
@@ -12,6 +15,10 @@ int main(int argc, char *argv[])
         &app,
         []() { QCoreApplication::exit(-1); },
         Qt::QueuedConnection);
+
+    fileIO dataManager;
+    engine.rootContext()->setContextProperty("dataManager", &dataManager);
+
     engine.loadFromModule("redact_v_0", "Main");
 
     return QGuiApplication::exec();
