@@ -1,0 +1,244 @@
+[
+    {
+        "classes": [
+            {
+                "className": "dataManager",
+                "lineNumber": 9,
+                "methods": [
+                    {
+                        "access": "public",
+                        "index": 6,
+                        "lineNumber": 19,
+                        "name": "save",
+                        "returnType": "bool"
+                    },
+                    {
+                        "access": "public",
+                        "index": 7,
+                        "lineNumber": 20,
+                        "name": "load",
+                        "returnType": "bool"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "index",
+                                "type": "int"
+                            }
+                        ],
+                        "index": 8,
+                        "lineNumber": 22,
+                        "name": "deleteCard",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "title",
+                                "type": "QString"
+                            },
+                            {
+                                "name": "content",
+                                "type": "QString"
+                            },
+                            {
+                                "name": "start",
+                                "type": "QString"
+                            },
+                            {
+                                "name": "deadline",
+                                "type": "QString"
+                            },
+                            {
+                                "name": "priority",
+                                "type": "int"
+                            }
+                        ],
+                        "index": 9,
+                        "lineNumber": 23,
+                        "name": "appendCard",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "index",
+                                "type": "int"
+                            },
+                            {
+                                "name": "title",
+                                "type": "QString"
+                            },
+                            {
+                                "name": "content",
+                                "type": "QString"
+                            },
+                            {
+                                "name": "start",
+                                "type": "QString"
+                            },
+                            {
+                                "name": "deadline",
+                                "type": "QString"
+                            },
+                            {
+                                "name": "priority",
+                                "type": "int"
+                            }
+                        ],
+                        "index": 10,
+                        "lineNumber": 25,
+                        "name": "updateCard",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "base",
+                                "type": "QString"
+                            },
+                            {
+                                "name": "base2",
+                                "type": "QString"
+                            },
+                            {
+                                "name": "bright",
+                                "type": "QString"
+                            },
+                            {
+                                "name": "mid1",
+                                "type": "QString"
+                            },
+                            {
+                                "name": "mid2",
+                                "type": "QString"
+                            }
+                        ],
+                        "index": 11,
+                        "lineNumber": 27,
+                        "name": "saveTheme",
+                        "returnType": "bool"
+                    },
+                    {
+                        "access": "public",
+                        "index": 12,
+                        "lineNumber": 28,
+                        "name": "loadTheme",
+                        "returnType": "QVariantMap"
+                    }
+                ],
+                "object": true,
+                "properties": [
+                    {
+                        "constant": false,
+                        "designable": true,
+                        "final": false,
+                        "index": 0,
+                        "lineNumber": 12,
+                        "name": "isDirty",
+                        "notify": "dirtyChanged",
+                        "read": "isDirty",
+                        "required": false,
+                        "scriptable": true,
+                        "stored": true,
+                        "type": "bool",
+                        "user": false
+                    },
+                    {
+                        "constant": false,
+                        "designable": true,
+                        "final": false,
+                        "index": 1,
+                        "lineNumber": 13,
+                        "name": "size",
+                        "notify": "sizeChanged",
+                        "read": "getSize",
+                        "required": false,
+                        "scriptable": true,
+                        "stored": true,
+                        "type": "int",
+                        "user": false
+                    },
+                    {
+                        "constant": false,
+                        "designable": true,
+                        "final": false,
+                        "index": 2,
+                        "lineNumber": 14,
+                        "name": "cards",
+                        "notify": "cardsChanged",
+                        "read": "getCards",
+                        "required": false,
+                        "scriptable": true,
+                        "stored": true,
+                        "type": "QJsonArray",
+                        "user": false
+                    }
+                ],
+                "qualifiedClassName": "dataManager",
+                "signals": [
+                    {
+                        "access": "public",
+                        "index": 0,
+                        "lineNumber": 35,
+                        "name": "sizeChanged",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "index": 1,
+                        "lineNumber": 36,
+                        "name": "cardsChanged",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "index": 2,
+                        "lineNumber": 37,
+                        "name": "dataLoaded",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "index": 3,
+                        "lineNumber": 38,
+                        "name": "dataSaved",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "arguments": [
+                            {
+                                "name": "errorMessage",
+                                "type": "QString"
+                            }
+                        ],
+                        "index": 4,
+                        "lineNumber": 39,
+                        "name": "errorOccurred",
+                        "returnType": "void"
+                    },
+                    {
+                        "access": "public",
+                        "index": 5,
+                        "lineNumber": 40,
+                        "name": "dirtyChanged",
+                        "returnType": "void"
+                    }
+                ],
+                "superClasses": [
+                    {
+                        "access": "public",
+                        "name": "QObject"
+                    }
+                ]
+            }
+        ],
+        "inputFile": "dataManager.h",
+        "outputRevision": 69
+    }
+]

@@ -1,0 +1,6 @@
+module redact_v_0
+typeinfo appredact_v_0.qmltypes
+prefer :/qt/qml/redact_v_0/
+Main 254.0 Main.qml
+depends QtQuick
+

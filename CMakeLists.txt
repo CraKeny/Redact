@@ -9,7 +9,6 @@ find_package(Qt6 REQUIRED COMPONENTS Quick)
 
 qt_standard_project_setup(REQUIRES 6.5)
 
-# Content of downloaded design from Figma to Qt or similar
 if (EXISTS "${CMAKE_CURRENT_LIST_DIR}/importedcontent/CMakeLists.txt")
     add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/importedcontent)
 endif()
@@ -22,21 +21,27 @@ qt_add_qml_module(appredact_v_0
     URI redact_v_0
     QML_FILES
         Main.qml
+        RESOURCES resourses/sidebar_book_icon.svg resourses/sidebar_new_icon.svg resourses/sidebar_sidebar_icon.svg resourses/sidebar_smile_icon.svg
+        RESOURCES resourses/bodyFrame.jpg resourses/bodyFrame_new_icon.svg resourses/test_sticker.svg resourses/test_sticker.jpg resourses/test_sticker.png
+        QML_FILES cardsFrame.qml
+        QML_FILES bodySection.qml
+        QML_FILES newCardSection.qml
+        QML_FILES cardDetail.qml
+        QML_FILES themes.qml
+        SOURCES dataManager.h dataManager.cpp
 )
 
-# Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.
-# If you are developing for iOS or macOS you should consider setting an
-# explicit, fixed bundle identifier manually though.
+target_include_directories(appredact_v_0 PRIVATE "C:/msys/mingw64/include")
+
 set_target_properties(appredact_v_0 PROPERTIES
-#    MACOSX_BUNDLE_GUI_IDENTIFIER com.example.appredact_v_0
     MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
     MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
     MACOSX_BUNDLE TRUE
     WIN32_EXECUTABLE TRUE
 )
 
-target_link_libraries(appredact_v_0
-    PRIVATE Qt6::Quick
+target_link_libraries(appredact_v_0 PRIVATE
+    Qt6::Quick
 )
 
 install(TARGETS appredact_v_0
