@@ -64,12 +64,30 @@ Rectangle{
         }
 
         ListElement{
-            title: "Test"
-            base: "#1d1510"
-            base_2: "#232824"
-            bright: "Red"
-            mid_1: "#463225"
-            mid_2: "Red"
+            title: "Cold volcano"
+            base: "#oa0f12"
+            base_2: "#20292d"
+            bright: "#b5a295"
+            mid_1: "#a33715"
+            mid_2: "#565a5c"
+        }
+
+        ListElement{
+            title: "Pink pie"
+            base: "#a66d72"
+            base_2: "#945457"
+            bright: "#d9b7c0"
+            mid_1: "#dcbe8a"
+            mid_2: "#703833"
+        }
+
+        ListElement{
+            title: "Polar night"
+            base: "#oc141c"
+            base_2: "#162f46"
+            bright: "#0dbe9d"
+            mid_1: "#077878"
+            mid_2: "#18455d"
         }
     }
 

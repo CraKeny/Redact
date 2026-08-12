@@ -1,12 +1,17 @@
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
-#include <fileIO.h>
+#include <QIcon>
+#include <dataManager.h>
 
 
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
+    app.setOrganizationName("RedusCOMP");
+    app.setOrganizationDomain("redus.com");
+    app.setApplicationName("RedAct");
+    app.setApplicationVersion("0.1.26");
 
     QQmlApplicationEngine engine;
     QObject::connect(
@@ -16,10 +21,18 @@ int main(int argc, char *argv[])
         []() { QCoreApplication::exit(-1); },
         Qt::QueuedConnection);
 
-    fileIO dataManager;
-    engine.rootContext()->setContextProperty("dataManager", &dataManager);
+    dataManager manager;
+    engine.rootContext()->setContextProperty("manager", &manager);
 
     engine.loadFromModule("redact_v_0", "Main");
+
+    QObject::connect(&app, &QGuiApplication::aboutToQuit, [&]() {
+        if (manager.save()) {
+            qDebug() << "Данные успешно сохранены при закрытии";
+        } else {
+            qWarning() << "Не удалось сохранить данные при закрытии!";
+        }
+    });
 
     return QGuiApplication::exec();
 }

@@ -10,12 +10,14 @@ Rectangle {
 
     property var cardsModel: null
     property var controller: null
+    property var dataManager: null
 
     property string newTitle: ""
     property string newContent: ""
     property string newStart: ""
     property string newDeadline: ""
     property int newPriority: 1
+    property int editIndex: -1
 
     property color base_color: controller.base_color
     property color base_2_color: controller.base_2_color
@@ -153,6 +155,12 @@ Rectangle {
                     }
                 }
 
+                Text {
+                    text: "DEADLINE"
+                    font: barFont
+                    color: bright_color
+                }
+
                 Button {
                     id: deadlineDateButton
                     Layout.preferredWidth: 100
@@ -283,6 +291,149 @@ Rectangle {
                 }
             }
 
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.preferredHeight: Math.min(350, 30 + 10 + todoModel.count * 50 + 10 + 30)
+                spacing: 10
+
+                Text {
+                    text: "TODO LIST"
+                    font: titleFont
+                    color: bright_color
+                    Layout.fillWidth: true
+                }
+
+                ListModel {
+                    id: todoModel
+                }
+
+                Component {
+                    id: todoDelegate
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Layout.maximumWidth: todoListView.width
+                        height: 40
+                        spacing: 10
+
+                        Text {
+                            text: index + 1 + "."
+                            font: contentFont
+                            color: bright_color
+                            Layout.preferredWidth: 30
+                        }
+
+                        CheckBox {
+                            id: todoCheckBox
+                            checked: model.checked
+                            indicator: Rectangle {
+                                y: todo_field.y
+                                width: 20; height: 20
+                                radius: 4
+                                color: todoCheckBox.checked ? bright_color : mid_1_color
+                                border.color: todoCheckBox.pressed ? mid_1_color : mid_2_color
+                                border.width: 2
+
+                                Rectangle {
+                                    anchors{
+                                        fill: todoCheckBox
+                                        centerIn: todoCheckBox
+                                        margins: 3
+                                    }
+
+                                    radius: 2
+                                    color: bright_color
+                                    visible: todoCheckBox.checked
+                                }
+                            }
+
+                            onClicked: {
+                                todoModel.setProperty(index, "checked", !checked)
+                            }
+                        }
+
+                        TextField {
+                            id: todo_field
+                            Layout.preferredWidth: 500
+                            Layout.preferredHeight: 30
+                            placeholderText: "Введите новую задачу"
+                            text: model.text
+                            color: bright_color
+                            font: contentFont
+
+                            background: Rectangle {
+                                color: base_2_color
+                                radius: 5
+                                border.color: todo_field.activeFocus ? mid_1_color : bright_color
+                                border.width: 1
+                            }
+
+                            onTextChanged: todoModel.setProperty(index, "text", text)
+                        }
+
+                        Button {
+                            id: todo_delete_button
+                            objectName: "todo_delete_button"
+                            padding: 5
+
+                            background: Rectangle {
+                                color: todo_delete_button.hovered ? base_2_color : Qt.rgba(0, 0, 0, 0)
+                                border.color: parent.pressed ? mid_1_color : mid_2_color
+                                border.width: 1
+                                radius: 5
+                            }
+
+                            contentItem: Text {
+                                text: "✕"
+                                color: bright_color
+                                font: barFont
+                            }
+
+                            onClicked: {
+                                todoModel.remove(index)
+                            }
+                        }
+                    }
+                }
+
+                ListView {
+                    id: todoListView
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    model: todoModel
+                    spacing: 10
+                    clip: true
+                    delegate: todoDelegate
+                }
+
+                Button {
+                    id: todo_append_button
+                    objectName: "todo_append_button"
+                    width: 100
+                    Layout.preferredHeight: 30
+                    padding: 5
+
+                    background: Rectangle {
+                        color: todo_append_button.hovered ? base_2_color : Qt.rgba(0, 0, 0, 0)
+                        border.color: parent.pressed ? mid_1_color : mid_2_color
+                        border.width: 1
+                        radius: 5
+                    }
+
+                    contentItem: Text {
+                        text: "+ Добавить задачу"
+                        color: bright_color
+                        font: barFont
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+
+                    onClicked: {
+                        todoModel.append({"text": "", "checked": false})
+                        todoListView.positionViewAtEnd()
+                    }
+                }
+            }
+
             ColumnLayout{
                 Layout.fillWidth: true
                 Layout.fillHeight: true
@@ -298,7 +449,7 @@ Rectangle {
                     id: spinBox_priority
                     Layout.preferredWidth: 100
                     Layout.preferredHeight: 30
-                    from: 0
+                    from: 1
                     to: 10
                     stepSize: 1
                     value: newPriority
@@ -396,32 +547,51 @@ Rectangle {
                     }
 
                     onClicked: {
-                        if (newTitle) {
-                            if (!controller.isEditing){
-                                cardsModel.append({
-                                    "title": newTitle,
-                                    "content": newContent,
-                                    "start": newStart,
-                                    "deadline": newDeadline,
-                                    "priority": newPriority
-                                })
-                            }else{
-                                var card = cardsModel.get(selectedCardIndex)
-                                if (card) {
-                                    card.title = newTitle
-                                    card.content = newContent
-                                    card.start = newStart
-                                    card.deadline = newDeadline
-                                    card.priority = newPriority
+                        if (newTitle.trim() === "") {
+                            creation_warning.visible = true
+                            return
+                        }
+
+                        creation_warning.visible = false
+
+                        if (dataManager) {
+                            if (controller && controller.isEditing && editIndex >= 0) {
+                                dataManager.updateCard(
+                                    editIndex,
+                                    newTitle,
+                                    newContent,
+                                    newStart,
+                                    newDeadline,
+                                    newPriority
+                                )
+                                if (cardsModel) {
+                                    var card = cardsModel.get(editIndex)
+                                    if (card) {
+                                        card.title = newTitle
+                                        card.content = newContent
+                                        card.start = newStart
+                                        card.deadline = newDeadline
+                                        card.priority = newPriority
+                                    }
                                 }
+                            } else {
+                                dataManager.appendCard(
+                                    newTitle,
+                                    newContent,
+                                    newStart,
+                                    newDeadline,
+                                    newPriority
+                                )
+                            }
+
+                            if (cardsModel && typeof cardsModel.updateFromManager === 'function') {
+                                cardsModel.updateFromManager()
                             }
 
                             if (controller) {
-                                creation_warning.visible = false
+                                controller.isEditing = false
                                 controller.goToSection("cardsFrame")
                             }
-                        }else{
-                            creation_warning.visible = true
                         }
                     }
                 }
@@ -448,7 +618,13 @@ Rectangle {
 
                     onClicked: {
                         if (controller) {
-                            controller.goToSection("cardsFrame")
+                            if (controller.isEditing){
+                                controller.selectedCardIndex = editIndex
+                                controller.goToSection("cardDetail")
+                            }
+                            else{
+                                controller.goToSection("cardsFrame")
+                            }
                         }
                     }
                 }

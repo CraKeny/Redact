@@ -2,6 +2,7 @@
 #include <QObject>
 #include <QJsonArray>
 #include <QJsonObject>
+using json = nlohmann::json;
 
 
 class fileIO: public QObject{
@@ -11,29 +12,26 @@ class fileIO: public QObject{
 public:
     explicit fileIO(QObject *parent = nullptr);
 
-    QJsonArray cards() const;
-
-    Q_INVOKABLE bool updateCard(int index, const QJsonObject& card);
-    Q_INVOKABLE bool deleteCard(int index);
     Q_INVOKABLE bool addCard(const QString& title,
                              const QString& content,
                              const QString& start,
                              const QString& deadline,
                              int priority);
 
+    Q_INVOKABLE bool deleteCard(int index);
+    Q_INVOKABLE void update();
+
 public slots:
-    void loadData();
+    json loadData();
     void saveData();
 
 signals:
     void cardsChanged();
-    void errorOccurred(const QString& message);
 
 private:
-    QJsonArray m_cards;
-    QString m_dataFilePath;
+    json data_arr = json::array();
+    QString dataFilePath;
 
     bool readFromFile();
     bool writeToFile();
 };
-

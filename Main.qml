@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Window
 import QtQuick.Controls.Basic
 import Qt5Compat.GraphicalEffects
 import "."
@@ -41,6 +42,41 @@ Window {
     property color mid_1_color: Qt.rgba(34/255, 75/255, 64/255, 1)
     property color mid_2_color: Qt.rgba(19/255, 49/255, 41/255, 1)
 
+    property var priorityColors: {
+        1: "#2ecc71",  // Зеленый
+        2: "#27ae60",
+        3: "#f1c40f",  // Желтый
+        4: "#f39c12",
+        5: "#e67e22",  // Оранжевый
+        6: "#d35400",
+        7: "#e74c3c",  // Красный
+        8: "#c0392b",
+        9: "#8e44ad",  // Фиолетовый
+        10: "#2c3e50"  // Темный
+    }
+
+    function getPriorityColor(priority) {
+        return priorityColors[priority] || base_2_color
+    }
+
+    function sort(tag) {
+        cardsModel.clear()
+        manager.sort(tag)
+    }
+
+    function loadTheme(){
+        var colors = manager.loadTheme()
+
+        if (colors){
+            base_color = colors["base"]
+            base_2_color = colors["base_2"]
+            bright_color = colors["bright"]
+            mid_1_color = colors["mid_1"]
+            mid_2_color = colors["mid_2"]
+        }
+        manager.saveTheme(base_color, base_2_color, bright_color, mid_1_color, mid_2_color)
+    }
+
     function applyTheme(theme) {
         base_color = theme.base
         base_2_color = theme.base_2
@@ -49,6 +85,7 @@ Window {
         mid_2_color = theme.mid_2
 
         currentTheme = theme
+        manager.saveTheme(base_color, base_2_color, bright_color, mid_1_color, mid_2_color)
     }
 
     function goToSection(section) {
@@ -59,17 +96,43 @@ Window {
         id: cardsModel
         objectName: "cardsModel"
 
-        ListElement{
-            title: "Здесь могла быть ваша заметка"
-            content: ""
-            start: ""
-            deadline: ""
-            priority: 1
+        function updateFromManager() {
+            clear()
+            var data = manager.cards
+            for (var i = 0; i < data.length; i++) {
+                var card = data[i]
+                append({
+                    "title": card.title,
+                    "content": card.content,
+                    "start": card.start,
+                    "deadline": card.deadline,
+                    "priority": card.priority
+                })
+            }
+        }
+
+        Component.onCompleted: {
+            updateFromManager()
+        }
+    }
+
+    Connections {
+        target: manager
+        enabled: manager !== null
+
+        function onCardsChanged() {
+            console.log("Сигнал cardsChanged - обновляем модель")
+            cardsModel.updateFromManager()
+        }
+
+        function onDataLoaded() {
+            console.log("Сигнал dataLoaded - обновляем модель")
+            cardsModel.updateFromManager()
         }
     }
 
     property font barFont: Qt.font({
-        family: "Segoe UI",
+        family: "G8",
         pixelSize: 11,
         bold: false,
         italic: false,
@@ -78,8 +141,8 @@ Window {
     })
 
     property font titleFont: Qt.font({
-        family: "Segoe UI",
-        pixelSize: 16,
+        family: "G8",
+        pixelSize: 18,
         bold: true,
         italic: false,
         underline: false,
@@ -87,13 +150,17 @@ Window {
     })
 
     property font contentFont: Qt.font({
-        family: "Segoe UI",
-        pixelSize: 12,
+        family: "Cornerita",
+        pixelSize: 14,
         bold: false,
         italic: false,
         underline: false,
         weight: Font.Normal
     })
+
+    Component.onCompleted: {
+        loadTheme()
+    }
 
     Rectangle{
         id: main_section
@@ -118,6 +185,7 @@ Window {
                 Repeater{
                     model: ["Data", "Extentions", "New", "Smash"]
                     Button{
+                        id: side_bar_button
                         rightPadding: 5
                         leftPadding: 5
                         width: side_bar.width
@@ -151,14 +219,14 @@ Window {
                                 ColorOverlay {
                                     anchors.fill: side_bar_icon
                                     source: side_bar_icon
-                                    color: bright_color
+                                    color: side_bar_button.pressed ? mid_1_color : bright_color
                                 }
                             }
 
                             Text{
                                 horizontalAlignment: parent.AlignHCenter
                                 text: modelData
-                                color: parent.pressed ? mid_1_color : bright_color
+                                color: side_bar_button.pressed ? mid_1_color : bright_color
                                 font: barFont
                             }
                         }
@@ -338,7 +406,13 @@ Window {
                         }
 
                         item.cardDeleted.connect(function(index) {
+                            manager.deleteCard(index);
                             cardsModel.remove(index)
+
+                            if (cardsModel && typeof cardsModel.updateFromManager === 'function') {
+                                cardsModel.updateFromManager()
+                            }
+
                             root.goToSection("cardsFrame")
                         })
 
@@ -350,9 +424,11 @@ Window {
                     }
 
                     if (currentSection === "newCardSection") {
+                        item.dataManager = manager
                         item.cardsModel = cardsModel
                         var editCard = cardsModel.get(selectedCardIndex)
                         if (isEditing) {
+                            item.editIndex = selectedCardIndex
                             item.newTitle = editCard.title
                             item.newContent = editCard.content
                             item.newStart = editCard.start
